@@ -1,0 +1,43 @@
+
+name: Build mini vital for Intel Mac
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+
+    steps:
+      - name: Download source
+        uses: actions/checkout@v4
+
+      - name: Configure
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES=x86_64
+
+      - name: Compile mini vital
+        run: cmake --build build --config Release --parallel 3
+
+      - name: Package VST3
+        run: |
+          mkdir -p dist
+          PLUGIN=$(find build -type d -name "*.vst3" -print -quit)
+          if [ -z "$PLUGIN" ]; then
+            echo "VST3 plugin was not generated"
+            exit 1
+          fi
+          ditto -c -k --keepParent "$PLUGIN" dist/mini-vital-Intel-Mac-VST3.zip
+
+      - name: Upload plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: mini-vital-Intel-Mac-VST3
+          path: dist/mini-vital-Intel-Mac-VST3.zip
