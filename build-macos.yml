@@ -1,0 +1,41 @@
+name: Build mini vital for Intel Mac
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build-vst3:
+    runs-on: macos-15-intel
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Configure Intel macOS build
+        run: >-
+          cmake -S . -B build
+          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13
+          -DCMAKE_OSX_ARCHITECTURES=x86_64
+
+      - name: Build VST3
+        run: cmake --build build --config Release --target mini_vital_VST3 --parallel 3
+
+      - name: Package VST3
+        run: |
+          mkdir -p dist
+          ditto "build/mini_vital_artefacts/Release/VST3/mini vital.vst3" "dist/mini vital.vst3"
+          cd dist
+          ditto -c -k --sequesterRsrc --keepParent "mini vital.vst3" "mini-vital-Intel-Mac-VST3.zip"
+
+      - name: Upload plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: mini-vital-Intel-Mac-VST3
+          path: dist/mini-vital-Intel-Mac-VST3.zip
+          if-no-files-found: error
+          retention-days: 14
