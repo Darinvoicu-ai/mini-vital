@@ -19,7 +19,7 @@ jobs:
 
       - name: Configure
         run: |
-          cmake -S . -B build \
+          cmake -S mini-vital -B build \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_OSX_ARCHITECTURES=x86_64
 
